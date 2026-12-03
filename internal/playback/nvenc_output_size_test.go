@@ -8,14 +8,23 @@ import (
 // A CUDA-decoded NVENC graph must end at a fixed size with FFmpeg's automatic
 // scale off, or a mid-stream frames-context change kills the transcode (or,
 // with the scale off and no fixed size, crops a reshaped frame). CPU decode
-// rotates frames by a display matrix the catalog does not record, so it keeps
-// the automatic scale, as does any source whose size is unknown.
+// rotates frames by the source's display matrix, so it keeps the automatic
+// scale, as does a source whose size the probe cannot read.
 func TestNVENCOutputSizePin(t *testing.T) {
+	probe := nvencSourceVideoSize
+	t.Cleanup(func() { nvencSourceVideoSize = probe })
+	nvencSourceVideoSize = func(_, input string) (int, int, bool) {
+		if input == "/media/unreadable.mkv" {
+			return 0, 0, false
+		}
+		return 3840, 1600, true
+	}
+
 	base := TranscodeOpts{
 		InputPath: "/media/movie.mkv", OutputDir: "/tmp/out", SessionID: "session-pin", SourceVideoCodec: "hevc",
 		SourceVideoProfile: "main10", SourceVideoBitDepth: 10, SourceVideoProgressive: true,
 		TargetCodecVideo: "h264", TargetCodecAudio: "aac", SegmentDuration: 2, HWAccel: transcodeHWNVENC,
-		SourceVideoWidth: 3840, SourceVideoHeight: 1600, TargetResolution: "1080p",
+		TargetResolution: "1080p",
 	}
 	tests := []struct {
 		name   string
@@ -33,8 +42,8 @@ func TestNVENCOutputSizePin(t *testing.T) {
 			want: []string{",scale_cuda=format=nv12,scale_cuda=w=3840:h=1600 ", "-noautoscale"},
 		},
 		{
-			name:   "unknown source size keeps the automatic scale",
-			edit:   func(o *TranscodeOpts) { o.SourceVideoWidth, o.SourceVideoHeight = 0, 0 },
+			name:   "an unreadable source keeps the automatic scale",
+			edit:   func(o *TranscodeOpts) { o.InputPath = "/media/unreadable.mkv" },
 			forbid: []string{"-noautoscale", "scale_cuda=w=2592"},
 		},
 		{
@@ -70,4 +79,22 @@ func TestNVENCOutputSizePin(t *testing.T) {
 			t.Fatalf("args = %q, want %q", args, want)
 		}
 	})
+}
+
+func TestParseProbedVideoSize(t *testing.T) {
+	for _, tc := range []struct {
+		out  string
+		w, h int
+		ok   bool
+	}{
+		{out: "3840,2160\n", w: 3840, h: 2160, ok: true},
+		{out: "3840,2160\n\n3840,2160\n", w: 3840, h: 2160, ok: true}, // MPEG-TS: program, then stream
+		{out: "", ok: false},
+		{out: "0,0\n", ok: false},
+	} {
+		w, h, ok := parseProbedVideoSize([]byte(tc.out))
+		if w != tc.w || h != tc.h || ok != tc.ok {
+			t.Errorf("parseProbedVideoSize(%q) = %d, %d, %v; want %d, %d, %v", tc.out, w, h, ok, tc.w, tc.h, tc.ok)
+		}
+	}
 }

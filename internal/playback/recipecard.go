@@ -117,8 +117,6 @@ type RecipeCard struct {
 	SourceVideoProfile         string                 `json:"source_video_profile,omitempty"`
 	SourceVideoBitDepth        int                    `json:"source_video_bit_depth,omitempty"`
 	SourceVideoProgressive     bool                   `json:"source_video_progressive,omitempty"`
-	SourceVideoWidth           int                    `json:"source_video_width,omitempty"`
-	SourceVideoHeight          int                    `json:"source_video_height,omitempty"`
 	SourceAudioChannels        int                    `json:"source_audio_channels,omitempty"`
 	SoftwareVideoDecode        bool                   `json:"software_video_decode,omitempty"`
 	ToneMapPolicy              tonemap.Policy         `json:"tone_map_policy,omitempty"`
@@ -293,8 +291,6 @@ func NewRecipeCard(userID int, profileID string, mediaFileID int, transcodeNodeU
 		SourceVideoProfile:         opts.SourceVideoProfile,
 		SourceVideoBitDepth:        opts.SourceVideoBitDepth,
 		SourceVideoProgressive:     opts.SourceVideoProgressive,
-		SourceVideoWidth:           opts.SourceVideoWidth,
-		SourceVideoHeight:          opts.SourceVideoHeight,
 		SourceAudioChannels:        opts.SourceAudioChannels,
 		SoftwareVideoDecode:        opts.SoftwareVideoDecode,
 		ToneMapPolicy:              opts.ToneMapPolicy,
@@ -409,8 +405,6 @@ func (c RecipeCard) TranscodeOpts(outputDir, ffmpegPath string, logSink FFmpegLo
 		SourceVideoProfile:         c.SourceVideoProfile,
 		SourceVideoBitDepth:        c.SourceVideoBitDepth,
 		SourceVideoProgressive:     c.SourceVideoProgressive,
-		SourceVideoWidth:           c.SourceVideoWidth,
-		SourceVideoHeight:          c.SourceVideoHeight,
 		SourceAudioChannels:        c.SourceAudioChannels,
 		SoftwareVideoDecode:        c.SoftwareVideoDecode,
 		ToneMapPolicy:              c.ToneMapPolicy,
@@ -549,8 +543,6 @@ func (c RecipeCard) ToClaims() streamtoken.Claims {
 		SourceVideoProfile:         c.SourceVideoProfile,
 		SourceVideoBitDepth:        c.SourceVideoBitDepth,
 		SourceVideoProgressive:     c.SourceVideoProgressive,
-		SourceVideoWidth:           c.SourceVideoWidth,
-		SourceVideoHeight:          c.SourceVideoHeight,
 		SourceAudioChannels:        sourceAudioChannels,
 		SoftwareVideoDecode:        c.SoftwareVideoDecode,
 		ToneMapPolicy:              string(c.ToneMapPolicy),
@@ -690,8 +682,6 @@ func RecipeCardFromClaims(c *streamtoken.Claims) RecipeCard {
 		SourceVideoProfile:            c.SourceVideoProfile,
 		SourceVideoBitDepth:           c.SourceVideoBitDepth,
 		SourceVideoProgressive:        c.SourceVideoProgressive,
-		SourceVideoWidth:              c.SourceVideoWidth,
-		SourceVideoHeight:             c.SourceVideoHeight,
 		SourceAudioChannels:           c.SourceAudioChannels,
 		SoftwareVideoDecode:           c.SoftwareVideoDecode,
 		ToneMapPolicy:                 tonemap.Policy(c.ToneMapPolicy),

@@ -155,8 +155,6 @@ type Claims struct {
 	SourceVideoProfile         string  `json:"svp,omitempty"`
 	SourceVideoBitDepth        int     `json:"svb,omitempty"`
 	SourceVideoProgressive     bool    `json:"svpr,omitempty"`
-	SourceVideoWidth           int     `json:"svw,omitempty"`
-	SourceVideoHeight          int     `json:"svh,omitempty"`
 	SourceAudioChannels        int     `json:"sach,omitempty"`
 	SoftwareVideoDecode        bool    `json:"svd,omitempty"`
 	ToneMapPolicy              string  `json:"tmp,omitempty"`
